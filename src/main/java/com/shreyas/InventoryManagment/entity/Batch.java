@@ -1,4 +1,4 @@
-package com.shreyas.InventoryManagment.PharmacyApplication.entity;
+package com.shreyas.InventoryManagment.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

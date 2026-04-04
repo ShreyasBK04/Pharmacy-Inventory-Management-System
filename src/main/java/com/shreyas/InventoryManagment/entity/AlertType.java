@@ -1,4 +1,4 @@
-package com.shreyas.InventoryManagment.PharmacyApplication.entity;
+package com.shreyas.InventoryManagment.entity;
 
 public enum AlertType {
     LOW_STOCK,
