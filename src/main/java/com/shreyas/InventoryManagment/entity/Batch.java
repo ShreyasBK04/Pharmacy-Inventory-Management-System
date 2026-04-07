@@ -1,11 +1,8 @@
 package com.shreyas.InventoryManagment.entity;
 
+import com.shreyas.InventoryManagment.entity.Medicine;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,13 +16,15 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = {"medicine", "supplier"})
+@EqualsAndHashCode(exclude = {"medicine", "supplier"})
 public class Batch {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer batchId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
@@ -38,6 +37,7 @@ public class Batch {
     @Column(nullable = false)
     private Integer quantity;
 
+    @Column(name = "manufacturing_date")
     private LocalDate manufacturingDate;
 
     @ManyToOne(fetch = FetchType.LAZY)

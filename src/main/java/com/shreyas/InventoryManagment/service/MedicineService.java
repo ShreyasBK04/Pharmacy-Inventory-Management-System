@@ -1,10 +1,10 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.MedicineRepository;
 import com.shreyas.InventoryManagment.dto.MedicineDTO;
 import com.shreyas.InventoryManagment.entity.Medicine;
 import com.shreyas.InventoryManagment.exception.ResourceNotFoundException;
-
+import com.shreyas.InventoryManagment.Reporitory.MedicineRepository;
+import com.shreyas.InventoryManagment.service.StockAlertService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,6 +20,9 @@ public class MedicineService {
     @Autowired
     private MedicineRepository medicineRepository;
 
+    @Autowired
+    private StockAlertService stockAlertService;
+
     public Medicine addMedicine(MedicineDTO medicineDTO) {
         Medicine medicine = Medicine.builder()
                 .name(medicineDTO.getName())
@@ -30,7 +33,15 @@ public class MedicineService {
                 .reorderLevel(medicineDTO.getReorderLevel())
                 .build();
 
-        return medicineRepository.save(medicine);
+        medicine = medicineRepository.save(medicine);
+
+        // ✅ NEW: Check if alert needed after adding medicine
+        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
+            stockAlertService.checkAndCreateLowStockAlert(medicine);
+            log.info("Low stock alert created for medicine: {}", medicine.getName());
+        }
+
+        return medicine;
     }
 
     public Medicine updateMedicine(Integer medicineId, MedicineDTO medicineDTO) {
@@ -44,7 +55,15 @@ public class MedicineService {
         medicine.setQuantityInStock(medicineDTO.getQuantityInStock());
         medicine.setReorderLevel(medicineDTO.getReorderLevel());
 
-        return medicineRepository.save(medicine);
+        medicine = medicineRepository.save(medicine);
+
+        // ✅ NEW: Check if alert needed after updating medicine
+        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
+            stockAlertService.checkAndCreateLowStockAlert(medicine);
+            log.info("Low stock alert created for medicine: {}", medicine.getName());
+        }
+
+        return medicine;
     }
 
     public Medicine getMedicineById(Integer medicineId) {
@@ -83,7 +102,13 @@ public class MedicineService {
         }
 
         medicine.setQuantityInStock(medicine.getQuantityInStock() - quantity);
-        medicineRepository.save(medicine);
+        medicine = medicineRepository.save(medicine);
+
+
+        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
+            stockAlertService.checkAndCreateLowStockAlert(medicine);
+            log.info("Low stock alert created after stock reduction for: {}", medicine.getName());
+        }
     }
 
     public void increaseStock(Integer medicineId, Integer quantity) {

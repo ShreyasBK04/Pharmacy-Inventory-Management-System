@@ -1,11 +1,9 @@
 package com.shreyas.InventoryManagment.entity;
 
+import com.shreyas.InventoryManagment.entity.AlertType;
+import com.shreyas.InventoryManagment.entity.Medicine;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,13 +15,15 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = "medicine")
+@EqualsAndHashCode(exclude = "medicine")
 public class StockAlert {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer alertId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
