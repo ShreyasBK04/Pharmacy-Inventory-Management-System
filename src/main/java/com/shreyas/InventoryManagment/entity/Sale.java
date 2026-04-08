@@ -1,3 +1,4 @@
+
 package com.shreyas.InventoryManagment.entity;
 
 import jakarta.persistence.*;

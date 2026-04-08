@@ -23,6 +23,7 @@ public class MedicineService {
     @Autowired
     private StockAlertService stockAlertService;
 
+    @org.springframework.transaction.annotation.Transactional
     public Medicine addMedicine(MedicineDTO medicineDTO) {
         Medicine medicine = Medicine.builder()
                 .name(medicineDTO.getName())
@@ -35,7 +36,6 @@ public class MedicineService {
 
         medicine = medicineRepository.save(medicine);
 
-        // ✅ NEW: Check if alert needed after adding medicine
         if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
             stockAlertService.checkAndCreateLowStockAlert(medicine);
             log.info("Low stock alert created for medicine: {}", medicine.getName());
@@ -57,7 +57,6 @@ public class MedicineService {
 
         medicine = medicineRepository.save(medicine);
 
-        // ✅ NEW: Check if alert needed after updating medicine
         if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
             stockAlertService.checkAndCreateLowStockAlert(medicine);
             log.info("Low stock alert created for medicine: {}", medicine.getName());

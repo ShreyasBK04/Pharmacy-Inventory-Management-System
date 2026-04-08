@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
@@ -19,12 +18,12 @@ public class JwtTokenProvider {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
-    //Generate signing key
+
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    // Common method to extract claims
+
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
@@ -33,7 +32,7 @@ public class JwtTokenProvider {
                 .getPayload();
     }
 
-    // Generate Token
+
     public String generateToken(String username, String role) {
         return Jwts.builder()
                 .subject(username)
@@ -44,7 +43,6 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    // Get Username
     public String getUsernameFromToken(String token) {
         try {
             return extractAllClaims(token).getSubject();
@@ -53,7 +51,6 @@ public class JwtTokenProvider {
         }
     }
 
-    // Get Role
     public String getRoleFromToken(String token) {
         try {
             return extractAllClaims(token).get("role", String.class);
@@ -62,7 +59,6 @@ public class JwtTokenProvider {
         }
     }
 
-    // Validate Token
     public boolean validateToken(String token) {
         try {
             extractAllClaims(token);
@@ -72,7 +68,6 @@ public class JwtTokenProvider {
         }
     }
 
-    // Check Expiry
     public boolean isTokenExpired(String token) {
         try {
             return extractAllClaims(token)

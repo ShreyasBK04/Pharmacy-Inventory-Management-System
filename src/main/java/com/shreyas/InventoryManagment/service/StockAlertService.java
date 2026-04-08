@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -24,7 +23,6 @@ public class StockAlertService {
     @Autowired
     private StockAlertRepository alertRepository;
 
-    // ✅ ADD THIS METHOD HERE
     @Scheduled(fixedRate = 60000)
     public void runAlertChecks() {
 
@@ -48,7 +46,6 @@ public class StockAlertService {
                 medicine.getName(), medicine.getQuantityInStock(), medicine.getReorderLevel());
 
         if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
-            // Check if alert already exists and is unresolved
             List<StockAlert> existingAlerts = alertRepository.findByMedicineId(medicine.getMedicineId());
             boolean hasUnresolvedAlert = existingAlerts.stream()
                     .anyMatch(a -> a.getAlertType() == AlertType.LOW_STOCK && !a.getIsResolved());

@@ -14,7 +14,7 @@ public interface BatchRepository extends JpaRepository<Batch, Integer> {
     @Query("SELECT b FROM Batch b WHERE b.medicine.medicineId = :medicineId")
     List<Batch> findByMedicineId(@Param("medicineId") Integer medicineId);
 
-    @Query("SELECT b FROM Batch b WHERE b.expiryDate < :expiryDate AND b.quantity > 0")
+    @Query("SELECT b FROM Batch b WHERE b.expiryDate >= CURRENT_DATE AND b.expiryDate <= :expiryDate AND b.quantity > 0")
     List<Batch> findExpiringBatches(@Param("expiryDate") LocalDate expiryDate);
 
     @Query("SELECT b FROM Batch b WHERE b.expiryDate < CURRENT_DATE")
