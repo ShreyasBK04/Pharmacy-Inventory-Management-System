@@ -1,19 +1,20 @@
 # 💊 Pharmacy Inventory Management System
 
-A full-stack **Pharmacy Inventory Management System** built using **Spring Boot, React, and MySQL** to manage medicines, sales, and inventory efficiently.
+A full-stack **Pharmacy Inventory Management System** built using **Spring Boot, React, and MySQL** to manage medicines, inventory, sales, and stock alerts efficiently.
 
 ---
 
 ## 🚀 Features
 
-* 👥 Role-based access (Admin, Pharmacist, Manager)
-* 💊 Medicine inventory management (Add, Update, Delete)
-* 📦 Stock tracking and management
+* 👥 Role-based access control (Admin, Pharmacist, Manager)
+* 🔐 JWT-based authentication for secure API access
+* 💊 Medicine management (Add, Update, Delete, View)
+* 📦 Inventory tracking with reorder level support
 * 🔔 Low-stock alert system using scheduled tasks
-* 💰 Sales management
-* 🔎 Search and filter medicines
-* 🌐 RESTful APIs for all operations
-* 🔐 Basic JWT-based authentication (token-based login)
+* 💰 Sales management and tracking
+* 📊 Sales reporting (daily/monthly insights)
+* 🔎 Search and filter functionality
+* 🌐 RESTful APIs for all modules
 
 ---
 
@@ -23,10 +24,11 @@ A full-stack **Pharmacy Inventory Management System** built using **Spring Boot,
 
 * Java
 * Spring Boot
-* Spring Data JPA
 * Spring Security
 * JWT (JSON Web Token)
+* Spring Data JPA
 * MySQL
+* Scheduler (for alerts)
 
 ### Frontend:
 
@@ -37,7 +39,7 @@ A full-stack **Pharmacy Inventory Management System** built using **Spring Boot,
 ### Tools:
 
 * Git & GitHub
-* Postman
+* Postman (API Testing)
 
 ---
 
@@ -52,6 +54,7 @@ Pharmacy-Inventory-Management-System/
 │   ├── repository/
 │   ├── entity/
 │   ├── security/
+│   └── scheduler/
 │
 ├── frontend/
 │   ├── src/
@@ -65,7 +68,7 @@ Pharmacy-Inventory-Management-System/
 
 ## ⚙️ Setup Instructions
 
-### 1. Clone Repository
+### 1️⃣ Clone Repository
 
 ```bash
 git clone https://github.com/your-username/Pharmacy-Inventory-Management-System.git
@@ -74,7 +77,7 @@ cd Pharmacy-Inventory-Management-System
 
 ---
 
-### 2. Backend Setup
+### 2️⃣ Backend Setup
 
 Update `application.properties`:
 
@@ -102,7 +105,7 @@ http://localhost:8080
 
 ---
 
-### 3. Frontend Setup
+### 3️⃣ Frontend Setup
 
 ```bash
 cd frontend
@@ -118,13 +121,12 @@ http://localhost:3000
 
 ---
 
-## 🔐 Authentication
+## 🔐 Authentication (JWT)
 
-* Users log in with credentials
+* User logs in with credentials
 * Backend generates a JWT token
-* Token is used in API requests
-
-Example header:
+* Token is sent to frontend
+* All protected APIs require:
 
 ```
 Authorization: Bearer <token>
@@ -134,36 +136,33 @@ Authorization: Bearer <token>
 
 ## 👥 User Roles
 
-| Role       | Description                |
+| Role       | Access                     |
 | ---------- | -------------------------- |
-| ADMIN      | Full access to system      |
+| ADMIN      | Full system access         |
 | PHARMACIST | Manage medicines and sales |
-| MANAGER    | View inventory and reports |
+| MANAGER    | View reports and inventory |
 
 ---
 
 ## 🔔 Alert System
 
-* Periodically checks medicine stock
-* Identifies low-stock items
-* Helps maintain inventory availability
+* System monitors medicine stock levels
+* Uses scheduled tasks to check inventory
+* Generates alerts when stock falls below reorder level
 
 ---
 
-## 📡 API Example
+## 📊 Reporting
 
-### Login
+* Sales reports available
+* Supports tracking of sales data for analysis
 
-```
-POST /api/auth/login
-```
+---
 
-Response:
+## 📡 API Testing
 
-```json
-{
-  "token": "your_jwt_token"
-}
-```
+* All APIs tested using Postman
+* Covers authentication, inventory, alerts, and sales modules
+
 
 
