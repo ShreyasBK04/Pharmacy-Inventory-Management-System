@@ -1,4 +1,3 @@
-
 package com.shreyas.InventoryManagment.entity;
 
 import jakarta.persistence.*;
@@ -30,13 +29,22 @@ public class Sale {
     @Column(nullable = false)
     private LocalDateTime saleDate;
 
+    /** Sum of line subtotals before GST. */
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotalAmount;
+
+    /** Total GST across all line items. */
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalGstAmount;
+
+    /** Grand total = subtotalAmount + totalGstAmount. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
     @PrePersist
     protected void onCreate() {
-        if (saleDate == null) {
-            saleDate = LocalDateTime.now();
-        }
+        if (saleDate == null) saleDate = LocalDateTime.now();
+        if (subtotalAmount == null) subtotalAmount = BigDecimal.ZERO;
+        if (totalGstAmount == null) totalGstAmount = BigDecimal.ZERO;
     }
 }

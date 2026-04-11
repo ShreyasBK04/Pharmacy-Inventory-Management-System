@@ -1,23 +1,14 @@
 package com.shreyas.InventoryManagment.dto;
 
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class MedicineDTO {
 
-    private Integer medicineId;
-
-    @NotBlank(message = "Medicine name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+    @NotBlank(message = "Name is required")
     private String name;
 
     @NotBlank(message = "Category is required")
@@ -26,7 +17,7 @@ public class MedicineDTO {
     private String manufacturer;
 
     @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")
+    @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     private BigDecimal price;
 
     @NotNull(message = "Quantity is required")
@@ -36,4 +27,12 @@ public class MedicineDTO {
     @NotNull(message = "Reorder level is required")
     @Min(value = 1, message = "Reorder level must be at least 1")
     private Integer reorderLevel;
+
+    /**
+     * GST rate in percent. Must be one of: 0, 5, 12, 18.
+     * Defaults to 12 if not provided.
+     */
+    @DecimalMin(value = "0", message = "GST rate cannot be negative")
+    @DecimalMax(value = "28", message = "GST rate cannot exceed 28%")
+    private BigDecimal gstRate = BigDecimal.valueOf(12);
 }

@@ -42,6 +42,19 @@ public class Medicine {
     @Column(nullable = false)
     private Integer reorderLevel;
 
+    /**
+     * GST rate as a percentage: 0, 5, 12, or 18.
+     * Indian GST rules for medicines:
+     *   0%  — life-saving drugs, most generics
+     *   5%  — Ayurvedic / herbal medicines
+     *  12%  — most branded / OTC medicines
+     *  18%  — medical devices, some cosmetics
+     * Default is 12 (most common for a retail pharmacy).
+     */
+    @Column(nullable = false, precision = 5, scale = 2)
+    @Builder.Default
+    private BigDecimal gstRate = BigDecimal.valueOf(12);
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -52,9 +65,8 @@ public class Medicine {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        if (quantityInStock == null) {
-            quantityInStock = 0;
-        }
+        if (quantityInStock == null) quantityInStock = 0;
+        if (gstRate == null) gstRate = BigDecimal.valueOf(12);
     }
 
     @PreUpdate
