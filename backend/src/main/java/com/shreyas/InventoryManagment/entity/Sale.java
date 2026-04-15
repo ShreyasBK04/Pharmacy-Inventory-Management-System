@@ -2,20 +2,22 @@ package com.shreyas.InventoryManagment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "sales", indexes = {
-        @Index(name = "idx_date", columnList = "sale_date"),
-        @Index(name = "idx_user", columnList = "user_id")
+        @Index(name = "idx_date",     columnList = "sale_date"),
+        @Index(name = "idx_user",     columnList = "user_id"),
+        @Index(name = "idx_customer", columnList = "customer_id")
 })
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = "user")
-@EqualsAndHashCode(exclude = "user")
+@ToString(exclude = {"user", "customer"})
+@EqualsAndHashCode(exclude = {"user", "customer"})
 public class Sale {
 
     @Id
@@ -25,6 +27,11 @@ public class Sale {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    /** Optional — walk-in sales have no customer record. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     @Column(nullable = false)
     private LocalDateTime saleDate;
@@ -43,8 +50,8 @@ public class Sale {
 
     @PrePersist
     protected void onCreate() {
-        if (saleDate == null) saleDate = LocalDateTime.now();
-        if (subtotalAmount == null) subtotalAmount = BigDecimal.ZERO;
-        if (totalGstAmount == null) totalGstAmount = BigDecimal.ZERO;
+        if (saleDate == null)         saleDate = LocalDateTime.now();
+        if (subtotalAmount == null)   subtotalAmount = BigDecimal.ZERO;
+        if (totalGstAmount == null)   totalGstAmount = BigDecimal.ZERO;
     }
 }
