@@ -1,130 +1,83 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.MedicineRepository;
-import com.shreyas.InventoryManagment.entity.Medicine;
-import com.shreyas.InventoryManagment.entity.StockAlert;
-import com.shreyas.InventoryManagment.entity.AlertType;
-import com.shreyas.InventoryManagment.entity.Batch;
-import com.shreyas.InventoryManagment.Reporitory.StockAlertRepository;
-import com.shreyas.InventoryManagment.Reporitory.BatchRepository;
+import com.shreyas.InventoryManagment.Repository.MedicineRepository;
+import com.shreyas.InventoryManagment.Repository.BatchRepository;
+import com.shreyas.InventoryManagment.Repository.StockAlertRepository;
+import com.shreyas.InventoryManagment.entity.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
 @Service
 public class StockAlertService {
-    @Autowired
-    private MedicineRepository medicineRepository;
 
-    @Autowired
-    private StockAlertRepository alertRepository;
+    @Autowired private MedicineRepository  medicineRepository;
+    @Autowired private StockAlertRepository alertRepository;
+    @Autowired private BatchRepository     batchRepository;
+    @Autowired private AuditService        auditService;
 
     @Scheduled(fixedRate = 60000)
     public void runAlertChecks() {
-
         log.info("Running scheduled alert checks...");
-
-        List<Medicine> medicines = medicineRepository.findAll();
-
-        for (Medicine medicine : medicines) {
-            checkAndCreateLowStockAlert(medicine);
-        }
-
+        medicineRepository.findAll().forEach(this::checkAndCreateLowStockAlert);
         checkAndCreateExpiryAlerts(7);
     }
 
-
-    @Autowired
-    private BatchRepository batchRepository;
-
     public void checkAndCreateLowStockAlert(Medicine medicine) {
-        log.info("Checking low stock for medicine: {} (Current: {}, Required: {})",
-                medicine.getName(), medicine.getQuantityInStock(), medicine.getReorderLevel());
-
         if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
-            List<StockAlert> existingAlerts = alertRepository.findByMedicineId(medicine.getMedicineId());
-            boolean hasUnresolvedAlert = existingAlerts.stream()
+            boolean hasUnresolved = alertRepository.findByMedicineId(medicine.getMedicineId()).stream()
                     .anyMatch(a -> a.getAlertType() == AlertType.LOW_STOCK && !a.getIsResolved());
-
-            if (!hasUnresolvedAlert) {
+            if (!hasUnresolved) {
                 StockAlert alert = StockAlert.builder()
-                        .medicine(medicine)
-                        .alertType(AlertType.LOW_STOCK)
-                        .message("Stock level is below reorder level. Current: " + medicine.getQuantityInStock() +
-                                ", Required: " + medicine.getReorderLevel())
-                        .isResolved(false)
-                        .build();
-
-                StockAlert savedAlert = alertRepository.save(alert);
-                log.info("Created LOW_STOCK alert with ID: {} for medicine: {}",
-                        savedAlert.getAlertId(), medicine.getName());
-            } else {
-                log.info("Alert already exists for medicine: {}", medicine.getName());
+                        .medicine(medicine).alertType(AlertType.LOW_STOCK)
+                        .message("Stock level below reorder level. Current: "
+                                + medicine.getQuantityInStock() + ", Required: " + medicine.getReorderLevel())
+                        .isResolved(false).build();
+                alertRepository.save(alert);
+                log.info("Created LOW_STOCK alert for: {}", medicine.getName());
             }
-        } else {
-            log.info("Stock is sufficient for medicine: {}", medicine.getName());
         }
     }
 
     public void checkAndCreateExpiryAlerts(Integer days) {
-        log.info("Checking for batches expiring within {} days", days);
-
-        LocalDate expiryThreshold = LocalDate.now().plusDays(days);
-        List<Batch> expiringBatches = batchRepository.findExpiringBatches(expiryThreshold);
-
-        for (Batch batch : expiringBatches) {
-            List<StockAlert> existingAlerts = alertRepository.findByMedicineId(batch.getMedicine().getMedicineId());
-            boolean hasAlert = existingAlerts.stream()
+        LocalDate threshold = LocalDate.now().plusDays(days);
+        batchRepository.findExpiringBatches(threshold).forEach(batch -> {
+            boolean hasAlert = alertRepository.findByMedicineId(batch.getMedicine().getMedicineId()).stream()
                     .anyMatch(a -> a.getAlertType() == AlertType.EXPIRY_WARNING && !a.getIsResolved());
-
             if (!hasAlert) {
                 StockAlert alert = StockAlert.builder()
-                        .medicine(batch.getMedicine())
-                        .alertType(AlertType.EXPIRY_WARNING)
+                        .medicine(batch.getMedicine()).alertType(AlertType.EXPIRY_WARNING)
                         .message("Batch " + batch.getBatchNumber() + " expires on " + batch.getExpiryDate())
-                        .isResolved(false)
-                        .build();
-
+                        .isResolved(false).build();
                 alertRepository.save(alert);
-                log.info("Created EXPIRY_WARNING alert for batch: {}", batch.getBatchNumber());
             }
-        }
+        });
     }
 
     public List<StockAlert> getActiveAlerts() {
-        log.info("Fetching all active alerts");
-        List<StockAlert> alerts = alertRepository.findByIsResolvedFalse();
-        log.info("Found {} active alerts", alerts.size());
-        return alerts;
+        return alertRepository.findByIsResolvedFalse();
     }
 
     public List<StockAlert> getAlertsByType(AlertType alertType) {
-        log.info("Fetching alerts of type: {}", alertType);
-        List<StockAlert> alerts = alertRepository.findByAlertTypeAndIsResolvedFalse(alertType);
-        log.info("Found {} {} alerts", alerts.size(), alertType);
-        return alerts;
+        return alertRepository.findByAlertTypeAndIsResolvedFalse(alertType);
     }
 
     public List<StockAlert> getAlertsByMedicine(Integer medicineId) {
-        log.info("Fetching alerts for medicine ID: {}", medicineId);
-        List<StockAlert> alerts = alertRepository.findByMedicineId(medicineId);
-        log.info("Found {} alerts for medicine {}", alerts.size(), medicineId);
-        return alerts;
+        return alertRepository.findByMedicineId(medicineId);
     }
 
-    public void resolveAlert(Integer alertId) {
-        log.info("Resolving alert with ID: {}", alertId);
+    public void resolveAlert(Integer alertId, String actor) {
         StockAlert alert = alertRepository.findById(alertId)
-                .orElseThrow(() -> {
-                    log.error("Alert not found with ID: {}", alertId);
-                    return new RuntimeException("Alert not found");
-                });
+                .orElseThrow(() -> new RuntimeException("Alert not found: " + alertId));
         alert.setIsResolved(true);
         alertRepository.save(alert);
-        log.info("Alert {} resolved successfully", alertId);
+
+        auditService.log(actor, "ALERT_RESOLVED", "StockAlert", alertId,
+                "Resolved " + alert.getAlertType() + " alert for: " + alert.getMedicine().getName());
     }
 }

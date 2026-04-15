@@ -1,4 +1,4 @@
-package com.shreyas.InventoryManagment.Reporitory;
+package com.shreyas.InventoryManagment.Repository;
 
 import com.shreyas.InventoryManagment.entity.Sale;
 

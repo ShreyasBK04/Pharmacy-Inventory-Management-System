@@ -1,6 +1,6 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.UserRepository;
+import com.shreyas.InventoryManagment.Repository.UserRepository;
 import com.shreyas.InventoryManagment.config.JwtTokenProvider;
 import com.shreyas.InventoryManagment.dto.LoginRequest;
 import com.shreyas.InventoryManagment.dto.LoginResponse;

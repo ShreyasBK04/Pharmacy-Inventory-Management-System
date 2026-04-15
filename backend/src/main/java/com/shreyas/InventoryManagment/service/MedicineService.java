@@ -3,7 +3,7 @@ package com.shreyas.InventoryManagment.service;
 import com.shreyas.InventoryManagment.dto.MedicineDTO;
 import com.shreyas.InventoryManagment.entity.Medicine;
 import com.shreyas.InventoryManagment.exception.ResourceNotFoundException;
-import com.shreyas.InventoryManagment.Reporitory.MedicineRepository;
+import com.shreyas.InventoryManagment.Repository.MedicineRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,14 +17,12 @@ import java.util.List;
 @Service
 public class MedicineService {
 
-    @Autowired
-    private MedicineRepository medicineRepository;
-
-    @Autowired
-    private StockAlertService stockAlertService;
+    @Autowired private MedicineRepository medicineRepository;
+    @Autowired private StockAlertService  stockAlertService;
+    @Autowired private AuditService       auditService;
 
     @org.springframework.transaction.annotation.Transactional
-    public Medicine addMedicine(MedicineDTO dto) {
+    public Medicine addMedicine(MedicineDTO dto, String actor) {
         Medicine medicine = Medicine.builder()
                 .name(dto.getName())
                 .category(dto.getCategory())
@@ -37,38 +35,58 @@ public class MedicineService {
 
         medicine = medicineRepository.save(medicine);
 
-        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
+        auditService.log(actor, "MEDICINE_CREATED", "Medicine", medicine.getMedicineId(),
+                "Added medicine: " + medicine.getName() + " (₹" + medicine.getPrice() + ", GST " + medicine.getGstRate() + "%)",
+                null, medicine);
+
+        if (medicine.getQuantityInStock() < medicine.getReorderLevel())
             stockAlertService.checkAndCreateLowStockAlert(medicine);
-            log.info("Low stock alert created for medicine: {}", medicine.getName());
-        }
 
         return medicine;
     }
 
-    public Medicine updateMedicine(Integer medicineId, MedicineDTO dto) {
-        Medicine medicine = medicineRepository.findById(medicineId)
-                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found with id: " + medicineId));
+    public Medicine updateMedicine(Integer id, MedicineDTO dto, String actor) {
+        Medicine old = medicineRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found: " + id));
 
-        medicine.setName(dto.getName());
-        medicine.setCategory(dto.getCategory());
-        medicine.setManufacturer(dto.getManufacturer());
-        medicine.setPrice(dto.getPrice());
-        medicine.setQuantityInStock(dto.getQuantityInStock());
-        medicine.setReorderLevel(dto.getReorderLevel());
-        medicine.setGstRate(dto.getGstRate() != null ? dto.getGstRate() : BigDecimal.valueOf(12));
+        // Snapshot before mutating
+        String oldSnap = "name=" + old.getName() + ", price=" + old.getPrice()
+                + ", stock=" + old.getQuantityInStock() + ", gst=" + old.getGstRate() + "%";
 
-        medicine = medicineRepository.save(medicine);
+        old.setName(dto.getName());
+        old.setCategory(dto.getCategory());
+        old.setManufacturer(dto.getManufacturer());
+        old.setPrice(dto.getPrice());
+        old.setQuantityInStock(dto.getQuantityInStock());
+        old.setReorderLevel(dto.getReorderLevel());
+        old.setGstRate(dto.getGstRate() != null ? dto.getGstRate() : BigDecimal.valueOf(12));
 
-        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
-            stockAlertService.checkAndCreateLowStockAlert(medicine);
-        }
+        Medicine updated = medicineRepository.save(old);
 
-        return medicine;
+        auditService.log(actor, "MEDICINE_UPDATED", "Medicine", updated.getMedicineId(),
+                "Updated medicine: " + updated.getName(), oldSnap,
+                "name=" + updated.getName() + ", price=" + updated.getPrice()
+                        + ", stock=" + updated.getQuantityInStock() + ", gst=" + updated.getGstRate() + "%");
+
+        if (updated.getQuantityInStock() < updated.getReorderLevel())
+            stockAlertService.checkAndCreateLowStockAlert(updated);
+
+        return updated;
     }
 
-    public Medicine getMedicineById(Integer medicineId) {
-        return medicineRepository.findById(medicineId)
-                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found with id: " + medicineId));
+    public void deleteMedicine(Integer id, String actor) {
+        Medicine medicine = medicineRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found: " + id));
+
+        auditService.log(actor, "MEDICINE_DELETED", "Medicine", id,
+                "Deleted medicine: " + medicine.getName(), medicine, null);
+
+        medicineRepository.delete(medicine);
+    }
+
+    public Medicine getMedicineById(Integer id) {
+        return medicineRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found: " + id));
     }
 
     public Page<Medicine> getAllMedicines(Pageable pageable) {
@@ -87,30 +105,21 @@ public class MedicineService {
         return medicineRepository.findLowStockMedicines();
     }
 
-    public void deleteMedicine(Integer medicineId) {
-        Medicine medicine = medicineRepository.findById(medicineId)
-                .orElseThrow(() -> new ResourceNotFoundException("Medicine not found with id: " + medicineId));
-        medicineRepository.delete(medicine);
-    }
+    public void reduceStock(Integer id, Integer quantity) {
+        Medicine medicine = getMedicineById(id);
+        if (medicine.getQuantityInStock() < quantity)
+            throw new IllegalArgumentException("Insufficient stock for: " + medicine.getName());
 
-    public void reduceStock(Integer medicineId, Integer quantity) {
-        Medicine medicine = getMedicineById(medicineId);
-
-        if (medicine.getQuantityInStock() < quantity) {
-            throw new IllegalArgumentException("Insufficient stock for medicine: " + medicine.getName());
-        }
-
-        medicine.setQuantityInStock(medicine.getQuantityInStock() - quantity);
+        int before = medicine.getQuantityInStock();
+        medicine.setQuantityInStock(before - quantity);
         medicine = medicineRepository.save(medicine);
 
-        if (medicine.getQuantityInStock() < medicine.getReorderLevel()) {
+        if (medicine.getQuantityInStock() < medicine.getReorderLevel())
             stockAlertService.checkAndCreateLowStockAlert(medicine);
-            log.info("Low stock alert triggered after stock reduction for: {}", medicine.getName());
-        }
     }
 
-    public void increaseStock(Integer medicineId, Integer quantity) {
-        Medicine medicine = getMedicineById(medicineId);
+    public void increaseStock(Integer id, Integer quantity) {
+        Medicine medicine = getMedicineById(id);
         medicine.setQuantityInStock(medicine.getQuantityInStock() + quantity);
         medicineRepository.save(medicine);
     }

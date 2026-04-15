@@ -1,6 +1,6 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.SupplierRepository;
+import com.shreyas.InventoryManagment.Repository.SupplierRepository;
 import com.shreyas.InventoryManagment.dto.SupplierDTO;
 import com.shreyas.InventoryManagment.entity.Supplier;
 import com.shreyas.InventoryManagment.exception.ResourceNotFoundException;

@@ -1,6 +1,6 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.*;
+import com.shreyas.InventoryManagment.Repository.*;
 import com.shreyas.InventoryManagment.dto.DashboardDTO;
 import com.shreyas.InventoryManagment.entity.Sale;
 import lombok.extern.slf4j.Slf4j;

@@ -1,8 +1,8 @@
 package com.shreyas.InventoryManagment.service;
 
-import com.shreyas.InventoryManagment.Reporitory.BatchRepository;
-import com.shreyas.InventoryManagment.Reporitory.MedicineRepository;
-import com.shreyas.InventoryManagment.Reporitory.SupplierRepository;
+import com.shreyas.InventoryManagment.Repository.BatchRepository;
+import com.shreyas.InventoryManagment.Repository.MedicineRepository;
+import com.shreyas.InventoryManagment.Repository.SupplierRepository;
 import com.shreyas.InventoryManagment.dto.BatchDTO;
 import com.shreyas.InventoryManagment.entity.Batch;
 import com.shreyas.InventoryManagment.entity.Medicine;
