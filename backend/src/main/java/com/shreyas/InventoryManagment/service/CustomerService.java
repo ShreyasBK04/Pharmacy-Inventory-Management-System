@@ -38,7 +38,7 @@ public class CustomerService {
     public Customer updateCustomer(Integer id, CustomerDTO dto) {
         Customer customer = getById(id);
 
-        // Allow phone change only if the new number isn't taken by someone else
+
         if (dto.getPhone() != null && !dto.getPhone().equals(customer.getPhone())) {
             if (customerRepository.existsByPhone(dto.getPhone()))
                 throw new IllegalArgumentException("Phone number already in use");
@@ -73,10 +73,6 @@ public class CustomerService {
         customerRepository.delete(c);
     }
 
-    /**
-     * Called by SalesService after a successful sale.
-     * Awards 1 loyalty point per ₹100 spent (rounded down).
-     */
     @Transactional
     public void recordPurchase(Integer customerId, BigDecimal saleTotal) {
         Customer customer = getById(customerId);

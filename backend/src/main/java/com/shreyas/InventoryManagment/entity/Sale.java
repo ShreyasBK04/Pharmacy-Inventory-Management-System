@@ -2,7 +2,6 @@ package com.shreyas.InventoryManagment.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -28,7 +27,6 @@ public class Sale {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    /** Optional — walk-in sales have no customer record. */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -36,15 +34,12 @@ public class Sale {
     @Column(nullable = false)
     private LocalDateTime saleDate;
 
-    /** Sum of line subtotals before GST. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotalAmount;
 
-    /** Total GST across all line items. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalGstAmount;
 
-    /** Grand total = subtotalAmount + totalGstAmount. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 

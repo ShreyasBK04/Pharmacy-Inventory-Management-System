@@ -40,7 +40,6 @@ public class SalesService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
 
-        // Resolve optional customer
         Customer customer = null;
         if (request.getCustomerId() != null) {
             customer = customerRepository.findById(request.getCustomerId())
@@ -119,7 +118,7 @@ public class SalesService {
             itemResponses.add(toItemResponse(item, medicine, batch));
         }
 
-        // Award loyalty points to the customer
+
         if (customer != null) {
             customerService.recordPurchase(customer.getCustomerId(), grandTotal);
         }
@@ -152,7 +151,6 @@ public class SalesService {
         return saleRepository.findSalesByDateRange(start, end, pageable);
     }
 
-    // ── helpers ──────────────────────────────────────────────────────────────
 
     private SaleResponse.SaleItemResponse toItemResponse(SaleItem item, Medicine medicine, Batch batch) {
         return SaleResponse.SaleItemResponse.builder()
